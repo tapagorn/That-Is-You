@@ -1,0 +1,652 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ของชิ้นนั้นคือคุณ - That Is You.</title>
+    
+    <!-- นำเข้า Tailwind CSS สำหรับจัดการ Layout และ Responsive -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- นำเข้า Google Fonts: Prompt สำหรับภาษาไทยที่ดูทันสมัยและอ่านง่าย -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Prompt:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --color-midnight: #0B0C10;
+            --color-dark-purple: #1A0B2E;
+            --color-gold: #D4AF37;
+            --color-gold-glow: rgba(212, 175, 55, 0.5);
+            --font-main: 'Prompt', sans-serif;
+        }
+
+        body {
+            font-family: var(--font-main);
+            background: linear-gradient(135deg, var(--color-midnight) 0%, var(--color-dark-purple) 100%);
+            color: white;
+            min-height: 100vh;
+            overflow-x: hidden;
+            background-attachment: fixed;
+        }
+
+        /* Glassmorphism Classes */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 1.5rem;
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+        }
+
+        .glass-button {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.3s ease;
+        }
+
+        .glass-button:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--color-gold);
+            box-shadow: 0 0 15px var(--color-gold-glow);
+            transform: translateY(-2px);
+        }
+
+        .glass-button.active {
+            background: rgba(212, 175, 55, 0.15);
+            border-color: var(--color-gold);
+            box-shadow: 0 0 20px var(--color-gold-glow);
+        }
+
+        /* Gold Accent Text & Glow */
+        .text-gold { color: var(--color-gold); }
+        .glow-gold { text-shadow: 0 0 10px var(--color-gold-glow); }
+
+        /* Animations */
+        .fade-in { animation: fadeIn 0.8s ease-out forwards; }
+        .fade-out { animation: fadeOut 0.5s ease-in forwards; }
+        .scale-in { animation: scaleIn 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards; }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        @keyframes fadeOut {
+            from { opacity: 1; }
+            to { opacity: 0; }
+        }
+
+        @keyframes scaleIn {
+            from { opacity: 0; transform: scale(0.8); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        /* Countdown specific animation */
+        @keyframes pop {
+            0% { transform: scale(0.5); opacity: 0; }
+            50% { transform: scale(1.2); opacity: 1; }
+            100% { transform: scale(1); opacity: 0; }
+        }
+        .animate-pop { animation: pop 1s ease-in-out; }
+
+        /* Loader Animation */
+        .mystic-loader {
+            width: 80px;
+            height: 80px;
+            border: 4px solid rgba(212, 175, 55, 0.1);
+            border-top: 4px solid var(--color-gold);
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite, glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        @keyframes glow { 
+            0% { box-shadow: 0 0 10px rgba(212,175,55,0.2); } 
+            100% { box-shadow: 0 0 30px rgba(212,175,55,0.8); } 
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--color-midnight); }
+        ::-webkit-scrollbar-thumb { background: #3d2b5c; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--color-gold); }
+
+        /* Screen Management */
+        .screen { display: none; }
+        .screen.active { display: block; }
+
+        /* Background floating elements for mystic vibe */
+        .floating-orb {
+            position: fixed;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(212,175,55,0.1) 0%, rgba(0,0,0,0) 70%);
+            z-index: -1;
+            pointer-events: none;
+        }
+    </style>
+</head>
+<body class="antialiased flex items-center justify-center relative py-10 px-4 min-h-screen">
+
+    <!-- Ambient Background Effects -->
+    <div class="floating-orb w-96 h-96 top-[-10%] left-[-10%]"></div>
+    <div class="floating-orb w-[40rem] h-[40rem] bottom-[-20%] right-[-10%]" style="background: radial-gradient(circle, rgba(74,35,90,0.15) 0%, rgba(0,0,0,0) 70%);"></div>
+
+    <!-- Main Container -->
+    <main class="w-full max-w-4xl relative z-10">
+
+        <!-- ================= START SCREEN ================= -->
+        <div id="start-screen" class="screen active fade-in glass-card p-8 md:p-12 text-center">
+            <div class="mb-6 inline-block">
+                <span class="text-5xl mb-4 block">🔮</span>
+            </div>
+            <h1 class="text-3xl md:text-5xl font-bold mb-6 text-gold glow-gold">ของชิ้นนั้นคือคุณ</h1>
+            
+            <div class="space-y-4 text-gray-300 text-sm md:text-base leading-relaxed mb-10 text-left max-w-2xl mx-auto bg-black/30 p-6 rounded-xl border border-white/5">
+                <p>เคยสงสัยหรือไม่ว่า... ภายในตัวคุณมีศักยภาพพิเศษด้านใดซ่อนอยู่?</p>
+                <p>บางความสามารถไม่สามารถมองเห็นได้จากภายนอก แต่กลับสะท้อนออกมาผ่านการตัดสินใจเพียงเสี้ยววินาที จิตใต้สำนึกของคุณมักเลือกสิ่งที่สอดคล้องกับพลังงาน บุคลิก และพรสวรรค์ที่แท้จริงโดยที่คุณไม่รู้ตัว</p>
+                <p>ในห้องลึกลับแห่งหนึ่ง มีโต๊ะโบราณที่วางสิ่งของไว้ทั้งหมด 12 ชิ้น แต่ละชิ้นเป็นสัญลักษณ์ของพลังและศักยภาพที่แตกต่างกัน</p>
+                <p class="font-semibold text-gold">สิ่งที่คุณสังเกตเห็นก่อน อาจไม่ใช่เรื่องบังเอิญ...</p>
+                
+                <div class="mt-6 text-center">
+                    <button id="btn-show-rules" class="inline-flex items-center gap-2 px-6 py-2 rounded-full glass-button text-gold hover:text-white transition-all duration-300 text-sm md:text-base">
+                        <span class="text-lg">📜</span> ดูกติกาการเล่น
+                    </button>
+                </div>
+            </div>
+
+            <!-- Gender Selection -->
+            <div class="mb-10">
+                <h3 class="text-lg font-medium mb-4 text-gray-200">เลือกเพศของคุณเพื่อเริ่มการวิเคราะห์</h3>
+                <div class="grid grid-cols-3 gap-4 max-w-md mx-auto">
+                    <button class="gender-btn glass-button rounded-xl p-4 flex flex-col items-center justify-center gap-2 relative group" data-gender="male">
+                        <span class="text-3xl">👨</span>
+                        <span class="text-sm">ชาย</span>
+                        <div class="check-mark absolute top-2 right-2 opacity-0 text-gold transition-opacity">✓</div>
+                    </button>
+                    <button class="gender-btn glass-button rounded-xl p-4 flex flex-col items-center justify-center gap-2 relative group" data-gender="female">
+                        <span class="text-3xl">👩</span>
+                        <span class="text-sm">หญิง</span>
+                        <div class="check-mark absolute top-2 right-2 opacity-0 text-gold transition-opacity">✓</div>
+                    </button>
+                    <button class="gender-btn glass-button rounded-xl p-4 flex flex-col items-center justify-center gap-2 relative group" data-gender="unspecified">
+                        <span class="text-3xl">✨</span>
+                        <span class="text-sm">ไม่ระบุ</span>
+                        <div class="check-mark absolute top-2 right-2 opacity-0 text-gold transition-opacity">✓</div>
+                    </button>
+                </div>
+            </div>
+
+            <button id="btn-start" disabled class="w-full md:w-auto px-12 py-4 rounded-full font-bold text-lg text-white bg-white/5 border border-white/10 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300">
+                เริ่มทดสอบ
+            </button>
+        </div>
+
+        <!-- ================= TEST SCREEN (IMAGE & COUNTDOWN) ================= -->
+        <div id="test-screen" class="screen glass-card overflow-hidden relative">
+            <!-- Mock Mystic Table Image (Placehold.co used as requested fallback, styling makes it look premium) -->
+            <div class="relative w-full h-[70vh] md:h-[85vh] bg-black flex items-center justify-center rounded-xl overflow-hidden">
+                <img id="test-image" src="https://placehold.co/1280x720/1A0B2E/D4AF37?text=Mystic+Table+%28Imagine+12+Items+Here%29" alt="Mystic Table" class="max-w-full max-h-full w-auto h-auto object-contain transition-opacity duration-1000">
+                
+                <!-- Countdown Overlay (Moved to Top Left) -->
+                <div class="absolute top-4 left-4 md:top-6 md:left-6 pointer-events-none z-10">
+                    <div class="w-16 h-16 md:w-20 md:h-20 bg-black/60 backdrop-blur-md rounded-full flex items-center justify-center border border-white/20 shadow-[0_0_20px_rgba(212,175,55,0.4)]">
+                        <span id="countdown-text" class="text-3xl md:text-5xl font-bold text-gold opacity-0">3</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- ================= QUESTION SCREEN ================= -->
+        <div id="question-screen" class="screen glass-card p-6 md:p-10 text-center">
+            <h2 class="text-2xl md:text-4xl font-bold mb-2 text-gold glow-gold scale-in">คุณเห็นสิ่งใดก่อนเป็นอันดับแรก?</h2>
+            <p class="text-gray-400 mb-8">เลือกสิ่งของที่คุณสังเกตเห็นเป็นชิ้นแรกโดยสัญชาตญาณ</p>
+            
+            <div id="items-grid" class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <!-- Items will be injected here via JS -->
+            </div>
+        </div>
+
+        <!-- ================= LOADING SCREEN ================= -->
+        <div id="loading-screen" class="screen">
+            <div class="p-12 text-center flex flex-col items-center justify-center min-h-[50vh]">
+                <div class="mystic-loader mb-8"></div>
+                <h2 class="text-2xl font-bold text-gold animate-pulse tracking-wider">กำลังอ่านพลังงานที่ซ่อนอยู่...</h2>
+                <p class="text-gray-400 mt-4 text-sm">จิตใต้สำนึกของคุณกำลังถูกถอดรหัส</p>
+            </div>
+        </div>
+
+        <!-- ================= RESULT SCREEN ================= -->
+        <div id="result-screen" class="screen glass-card p-6 md:p-12 text-center relative overflow-hidden">
+            <!-- decorative elements -->
+            <div class="absolute top-0 left-0 w-full h-2 bg-gradient-to-r from-transparent via-yellow-500 to-transparent opacity-50"></div>
+            
+            <div class="mb-4">
+                <span class="text-gold text-sm tracking-[0.2em] uppercase font-semibold">ศักยภาพที่แท้จริงของคุณคือ</span>
+            </div>
+            
+            <h2 id="result-career" class="text-4xl md:text-5xl font-bold mb-2 text-white glow-gold">ชื่ออาชีพ</h2>
+            <h3 id="result-title" class="text-xl md:text-2xl text-gold mb-8 italic">ฉายา/ชื่อผลลัพธ์</h3>
+            
+            <div class="relative w-48 h-48 md:w-64 md:h-64 mx-auto mb-8 rounded-full p-2 border-2 border-white/10 shadow-[0_0_30px_rgba(212,175,55,0.2)]">
+                <div class="w-full h-full rounded-full overflow-hidden bg-black/50">
+                    <img id="result-image" src="" alt="Result Image" class="w-full h-full object-cover">
+                </div>
+            </div>
+            
+            <div class="bg-black/30 border border-white/5 rounded-2xl p-6 md:p-8 mb-10 max-w-3xl mx-auto backdrop-blur-md">
+                <p id="result-description" class="text-gray-300 text-base md:text-lg leading-relaxed text-left">
+                    รายละเอียดผลลัพธ์จะแสดงที่นี่...
+                </p>
+            </div>
+            
+            <button id="btn-restart" class="glass-button px-10 py-3 rounded-full font-bold text-white flex items-center justify-center gap-2 mx-auto hover:bg-white/10">
+                <span>🔄</span> เล่นอีกครั้ง
+            </button>
+        </div>
+
+        <!-- ================= ERROR SCREEN ================= -->
+        <div id="error-screen" class="screen glass-card p-12 text-center">
+            <span class="text-6xl mb-4 block">⚠️</span>
+            <h2 class="text-2xl font-bold text-red-400 mb-4">ไม่สามารถโหลดข้อมูลได้</h2>
+            <p class="text-gray-400 mb-8">เกิดข้อผิดพลาดในการเชื่อมต่อกับฐานข้อมูล กรุณาลองใหม่อีกครั้ง</p>
+            <button onclick="location.reload()" class="glass-button px-8 py-3 rounded-full font-bold text-white">
+                โหลดหน้าใหม่
+            </button>
+        </div>
+
+        <!-- ================= RULES MODAL (POPUP) ================= -->
+        <div id="rules-modal" class="fixed inset-0 z-50 flex items-center justify-center opacity-0 pointer-events-none transition-opacity duration-300">
+            <!-- Overlay Backdrop -->
+            <div id="rules-overlay" class="absolute inset-0 bg-black/60 backdrop-blur-sm cursor-pointer"></div>
+            
+            <!-- Modal Content -->
+            <div class="glass-card relative z-10 w-[90%] max-w-md p-8 text-center transform scale-95 transition-transform duration-300" id="rules-content">
+                <button id="btn-close-rules" class="absolute top-4 right-4 text-gray-400 hover:text-gold text-2xl leading-none transition-colors">&times;</button>
+                
+                <h3 class="text-2xl text-gold font-bold flex items-center justify-center gap-2 mb-6"><span class="text-2xl">📜</span> กติกาการเล่น</h3>
+                
+                <ul class="list-none space-y-4 text-gray-200 text-left mb-8">
+                    <li class="flex items-start gap-3">
+                        <span class="text-gold mt-1">⏳</span>
+                        <span>ภาพจะปรากฏเพียง <span class="text-gold font-bold text-lg">3 วินาที</span> เท่านั้น</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-gold mt-1">👁️</span>
+                        <span>มองภาพตามธรรมชาติ ปล่อยใจให้สบาย อย่าพยายามวิเคราะห์ล่วงหน้า</span>
+                    </li>
+                    <li class="flex items-start gap-3">
+                        <span class="text-gold mt-1">✨</span>
+                        <span>เมื่อภาพหายไป ให้เลือก <span class="text-gold font-bold text-lg">สิ่งของชิ้นแรกที่คุณเห็น</span> ทันที</span>
+                    </li>
+                </ul>
+                
+                <button id="btn-understand-rules" class="w-full glass-button bg-gold/10 px-6 py-3 rounded-full font-bold text-white hover:bg-gold/20 hover:text-gold">
+                    เข้าใจแล้ว
+                </button>
+            </div>
+        </div>
+
+    </main>
+
+    <script>
+        /**
+         * System Configuration & Variables
+         */
+        // URL สำหรับ Google Sheet (ใช้เป็น Placeholder ตาม Requirement)
+        const SHEET_URL = "https://script.google.com/macros/s/AKfycbzSaUtOaWyAUIs4H8KnIPPwzzOO67ooebZ74gFFcdNxyIRv2t7wOgAJoGOW2CZEjNkdlA/exec"; 
+
+        // State Variables
+        let selectedGender = "";
+        let testTimer;
+        let countdownInterval;
+        let database = []; // เก็บข้อมูลที่ดึงมา
+        let testImages = []; // เก็บลิสต์รูปภาพทดสอบ
+        let areImagesLoaded = false; // ตรวจสอบว่าโหลดรูปเสร็จหรือยัง
+        
+        // Local Storage Keys
+        const STORAGE_KEY = "mystic_potential_data";
+        
+        // Visitor ID Setup (ใช้ UUID หรือสร้าง string สุ่ม เพื่อแยกแยะผู้เล่น)
+        let visitorId = localStorage.getItem('mystic_visitor_id');
+        if (!visitorId) {
+            // สร้าง ID แบบสุ่มและไม่ซ้ำ (Unique ID)
+            visitorId = crypto.randomUUID ? crypto.randomUUID() : 'UID-' + Date.now() + '-' + Math.random().toString(36).substr(2, 9);
+            localStorage.setItem('mystic_visitor_id', visitorId);
+        }
+
+        // DOM Elements
+        const screens = {
+            start: document.getElementById('start-screen'),
+            test: document.getElementById('test-screen'),
+            question: document.getElementById('question-screen'),
+            loading: document.getElementById('loading-screen'),
+            result: document.getElementById('result-screen'),
+            error: document.getElementById('error-screen')
+        };
+
+        // Modal Elements
+        const rulesModal = document.getElementById('rules-modal');
+        const rulesContent = document.getElementById('rules-content');
+        const btnShowRules = document.getElementById('btn-show-rules');
+        const btnCloseRules = document.getElementById('btn-close-rules');
+        const btnUnderstandRules = document.getElementById('btn-understand-rules');
+        const rulesOverlay = document.getElementById('rules-overlay');
+
+        /**
+         * Rules Modal Functions
+         */
+        function openRulesModal() {
+            rulesModal.classList.remove('opacity-0', 'pointer-events-none');
+            rulesContent.classList.remove('scale-95');
+            rulesContent.classList.add('scale-100');
+        }
+
+        function closeRulesModal() {
+            rulesModal.classList.add('opacity-0', 'pointer-events-none');
+            rulesContent.classList.remove('scale-100');
+            rulesContent.classList.add('scale-95');
+        }
+
+        // Attach Modal Event Listeners
+        btnShowRules.addEventListener('click', openRulesModal);
+        btnCloseRules.addEventListener('click', closeRulesModal);
+        btnUnderstandRules.addEventListener('click', closeRulesModal);
+        rulesOverlay.addEventListener('click', closeRulesModal); // ปิดเมื่อคลิกพื้นที่ว่าง
+
+        /**
+         * Fallback Database
+         */
+        const fallbackDatabase = {
+            results: [
+                { id: 1, item_name: "ลูกประคำเก่าแก่", item_icon: "📿", career: "นักบวช", title: "จิตวิญญาณแห่งเมตตา", description: "คุณมีพลังแห่งความสงบและการเยียวยา ซ่อนอยู่ในตัว คุณมักเป็นที่พึ่งพิงทางใจให้กับผู้อื่น ศักยภาพที่แท้จริงของคุณคือการเข้าใจมนุษย์อย่างลึกซึ้ง และมีสัญชาตญาณในการมองเห็นความจริงของชีวิต", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Priest" },
+                { id: 2, item_name: "ไมโครโฟน", item_icon: "🎤", career: "นักการเมือง", title: "ผู้นำแห่งมวลชน", description: "คุณมีวาทศิลป์และเสน่ห์ดึงดูดที่ทรงพลัง คุณสามารถโน้มน้าวและสร้างแรงบันดาลใจให้ผู้คนได้อย่างง่ายดาย ศักยภาพที่แท้จริงของคุณคือการบริหารจัดการคนและการสร้างความเปลี่ยนแปลงในวงกว้าง", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Politician" },
+                { id: 3, item_name: "กล้องจุลทรรศน์", item_icon: "🔬", career: "นักวิทยาศาสตร์", title: "ผู้แสวงหาความจริง", description: "คุณมีตรรกะที่ยอดเยี่ยมและความอยากรู้อยากเห็นที่ไม่สิ้นสุด คุณไม่เชื่ออะไรง่ายๆ จนกว่าจะได้พิสูจน์ ศักยภาพที่แท้จริงของคุณคือการแก้ปัญหาซับซ้อนและสร้างสรรค์นวัตกรรมใหม่ๆ", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Scientist" },
+                { id: 4, item_name: "เหรียญทอง", item_icon: "💰", career: "นักการตลาด/นักขาย", title: "ผู้สร้างมูลค่า", description: "คุณมีสัญชาตญาณทางธุรกิจที่เฉียบคม มองเห็นโอกาสในที่ที่คนอื่นมองไม่เห็น ศักยภาพที่แท้จริงของคุณคือการเจรจาต่อรอง การสร้างมูลค่าเพิ่ม และการขับเคลื่อนเศรษฐกิจด้วยไอเดียที่แตกต่าง", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Marketer" },
+                { id: 5, item_name: "หูฟังแพทย์", item_icon: "🩺", career: "แพทย์/พยาบาล", title: "ผู้พิทักษ์ชีวิต", description: "คุณมีความเสียสละและจิตใจที่ละเอียดอ่อนต่อความเจ็บปวดของผู้อื่น ศักยภาพที่แท้จริงของคุณคือความแม่นยำ การตัดสินใจภายใต้ความกดดัน และมือที่พร้อมจะปกป้องดูแลชีวิต", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Doctor" },
+                { id: 6, item_name: "ลูกแก้วพยากรณ์", item_icon: "🔮", career: "นักพยากรณ์", title: "ผู้หยั่งรู้อนาคต", description: "คุณมีสัมผัสที่หกและสัญชาตญาณที่แม่นยำอย่างประหลาด คุณมักจะคาดการณ์เหตุการณ์ล่วงหน้าได้ ศักยภาพที่แท้จริงของคุณคือการเชื่อมโยงข้อมูลที่กระจัดกระจายให้ออกมาเป็นภาพใหญ่ที่ชัดเจน", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Seer" },
+                { id: 7, item_name: "มงกุฎ", item_icon: "👑", career: "ผู้บริหารระดับสูง", title: "จอมทัพแห่งวิสัยทัศน์", description: "คุณเกิดมาพร้อมกับออร่าของความเป็นผู้นำ มีความเด็ดขาดและวิสัยทัศน์ที่กว้างไกล ศักยภาพที่แท้จริงของคุณคือการวางกลยุทธ์ การปกครอง และการนำพาทีมไปสู่เป้าหมายที่ยิ่งใหญ่", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Executive" },
+                { id: 8, item_name: "กุญแจทอง", item_icon: "🗝️", career: "เจ้าของกิจการ", title: "ผู้เปิดประตูแห่งโอกาส", description: "คุณรักความเป็นอิสระและไม่ชอบเดินตามรอยใคร คุณมีความกล้าเสี่ยงและพร้อมบุกเบิกเส้นทางใหม่ๆ ศักยภาพที่แท้จริงของคุณคือการสร้างอาณาจักรของตัวเองและการเป็นนายชีวิตของตนเอง", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Entrepreneur" },
+                { id: 9, item_name: "เมล็ดพันธุ์พืช", item_icon: "🌱", career: "เกษตรกร", title: "ผู้ให้กำเนิดความอุดมสมบูรณ์", description: "คุณมีความอดทนและเข้าใจจังหวะของธรรมชาติ คุณรู้ว่าความสำเร็จต้องใช้เวลาในการเพาะปลูก ศักยภาพที่แท้จริงของคุณคือการสร้างรากฐานที่มั่นคงและการดูแลสิ่งต่างๆ ให้เติบโตอย่างยั่งยืน", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Farmer" },
+                { id: 10, item_name: "เหรียญรางวัล", item_icon: "🏅", career: "นักกีฬา", title: "จิตวิญญาณแห่งผู้ชนะ", description: "คุณมีความมุ่งมั่น ไม่ยอมแพ้ และมีวินัยในตัวเองสูงมาก คุณชอบความท้าทายและการแข่งขัน ศักยภาพที่แท้จริงของคุณคือการก้าวข้ามขีดจำกัดของตัวเองและร่างกายอยู่เสมอ", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Athlete" },
+                { id: 11, item_name: "โล่", item_icon: "🛡️", career: "นักรบ", title: "ผู้ปกป้องที่แข็งแกร่ง", description: "คุณมีความกล้าหาญและรักความยุติธรรม คุณพร้อมที่จะยืนหยัดเพื่อปกป้องคนที่อ่อนแอกว่า ศักยภาพที่แท้จริงของคุณคือความแข็งแกร่งทั้งร่างกายและจิตใจ รวมถึงความซื่อสัตย์ที่เป็นเลิศ", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Warrior" },
+                { id: 12, item_name: "ตาชั่ง", item_icon: "⚖️", career: "ผู้พิพากษา", title: "ตราชูแห่งความยุติธรรม", description: "คุณเป็นคนมีเหตุผล มองโลกตามความเป็นจริงและปราศจากอคติ คุณสามารถแยกแยะถูกผิดได้อย่างเฉียบขาด ศักยภาพที่แท้จริงของคุณคือการรักษาสมดุล การไกล่เกลี่ย และการมอบความยุติธรรม", image_url: "https://placehold.co/400x400/2D1B4E/D4AF37?text=Judge" }
+            ],
+            test_images: [
+                "https://placehold.co/1280x720/1A0B2E/D4AF37?text=Mystic+Table+(Variant+1)",
+                "https://placehold.co/1280x720/2D1B4E/D4AF37?text=Mystic+Table+(Variant+2)",
+                "https://placehold.co/1280x720/0B0C10/D4AF37?text=Mystic+Table+(Variant+3)"
+            ]
+        };
+
+        /**
+         * Initialize App & Fetch Data
+         */
+        async function initializeApp() {
+            try {
+                if(SHEET_URL === "GOOGLE_SHEET_URL" || SHEET_URL === "") {
+                    console.log("Using Fallback Database");
+                    database = fallbackDatabase.results;
+                    testImages = fallbackDatabase.test_images;
+                } else {
+                    const response = await fetch(SHEET_URL + "?action=get");
+                    if(!response.ok) throw new Error("Network response was not ok");
+                    
+                    const data = await response.json();
+                    
+                    // แยกระหว่างผลลัพธ์และรูปภาพที่ดึงมาใหม่
+                    database = data.results;
+                    
+                    // ถ้าระบบส่งรูปมา ให้ใช้รูปจากระบบ ถ้าไม่ให้ใช้ Fallback
+                    if (data.test_images && data.test_images.length > 0) {
+                        testImages = data.test_images;
+                    } else {
+                        testImages = fallbackDatabase.test_images;
+                    }
+                }
+            } catch (error) {
+                console.warn("Fetch failed, loading fallback data:", error);
+                database = fallbackDatabase.results;
+                testImages = fallbackDatabase.test_images;
+            }
+
+            if(!database || database.length === 0) {
+                switchScreen('error');
+                return; // หยุดการทำงานถ้าไม่มีข้อมูล
+            }
+
+            // เริ่มโหลดรูปภาพล่วงหน้า (Preload)
+            await preloadTestImages(testImages);
+            areImagesLoaded = true;
+            updateStartButtonState(); // อัปเดตปุ่มในกรณีที่ผู้เล่นเลือกเพศไปแล้วระหว่างรอ
+        }
+
+        /**
+         * Local Storage Management
+         */
+        function loadUserData() {
+            const data = localStorage.getItem(STORAGE_KEY);
+            return data ? JSON.parse(data) : { playCount: 0, lastResult: null, selectedGender: null };
+        }
+
+        function saveUserData(newData) {
+            const currentData = loadUserData();
+            const updatedData = { ...currentData, ...newData };
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedData));
+        }
+
+        /**
+         * UI Functions
+         */
+        function switchScreen(screenName) {
+            // ซ่อนทุกหน้า
+            Object.values(screens).forEach(screen => {
+                screen.classList.remove('active', 'fade-in');
+            });
+            
+            // แสดงหน้าเป้าหมาย
+            if (screens[screenName]) {
+                screens[screenName].classList.add('active', 'fade-in');
+                window.scrollTo(0, 0); // เลื่อนกลับไปด้านบนเสมอเมื่อเปลี่ยนหน้า
+            }
+        }
+
+        // ตั้งค่า Event Listeners สำหรับหน้าเริ่มต้น (เลือกเพศ)
+        const genderBtns = document.querySelectorAll('.gender-btn');
+        const startBtn = document.getElementById('btn-start');
+
+        // ฟังก์ชันอัปเดตสถานะปุ่มเริ่มเกม
+        function updateStartButtonState() {
+            if (selectedGender !== "" && areImagesLoaded) {
+                startBtn.removeAttribute('disabled');
+                startBtn.textContent = "เริ่มทดสอบ";
+                startBtn.classList.add('bg-gold/20', 'border-gold', 'text-gold', 'shadow-[0_0_15px_rgba(212,175,55,0.4)]');
+                startBtn.classList.remove('bg-white/5', 'text-white', 'border-white/10');
+            } else if (selectedGender !== "" && !areImagesLoaded) {
+                startBtn.setAttribute('disabled', 'true');
+                startBtn.textContent = "กำลังเตรียมรูปภาพ...";
+                startBtn.classList.remove('bg-gold/20', 'border-gold', 'text-gold', 'shadow-[0_0_15px_rgba(212,175,55,0.4)]');
+                startBtn.classList.add('bg-white/5', 'text-white', 'border-white/10');
+            } else {
+                startBtn.setAttribute('disabled', 'true');
+                startBtn.textContent = "เริ่มทดสอบ";
+                startBtn.classList.remove('bg-gold/20', 'border-gold', 'text-gold', 'shadow-[0_0_15px_rgba(212,175,55,0.4)]');
+                startBtn.classList.add('bg-white/5', 'text-white', 'border-white/10');
+            }
+        }
+
+        // ฟังก์ชันโหลดรูปภาพล่วงหน้า
+        function preloadTestImages(urls) {
+            return Promise.all(urls.map(url => {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = resolve;
+                    img.onerror = resolve; // ถ้าโหลดบางรูปไม่ขึ้น ก็ให้ผ่านไปเลยเพื่อไม่ให้เกมค้าง
+                    img.src = url;
+                });
+            }));
+        }
+
+        genderBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                // เอา class active ออกจากทุกปุ่ม
+                genderBtns.forEach(b => {
+                    b.classList.remove('active');
+                    b.querySelector('.check-mark').classList.remove('opacity-100');
+                });
+                
+                // ใส่ class active ให้ปุ่มที่เลือก
+                btn.classList.add('active');
+                btn.querySelector('.check-mark').classList.add('opacity-100');
+                
+                selectedGender = btn.getAttribute('data-gender');
+                
+                // เช็คเงื่อนไขเพื่อเปิดปุ่มเริ่มเกม
+                updateStartButtonState();
+            });
+        });
+
+        /**
+         * Game Sequence Functions
+         */
+        startBtn.addEventListener('click', () => {
+            // บันทึกเพศลง Local Storage (ซ่อนจาก UI ตามคำขอ)
+            saveUserData({ selectedGender: selectedGender });
+            startTestSequence();
+        });
+
+        function startTestSequence() {
+            switchScreen('test');
+            
+            // สุ่มเลือกรูปภาพ 1 รูปจากอาร์เรย์ testImages
+            const randomImageIndex = Math.floor(Math.random() * testImages.length);
+            const selectedImageUrl = testImages[randomImageIndex];
+            
+            // โหลดรูปภาพที่สุ่มได้
+            const testImgElement = document.getElementById('test-image');
+            testImgElement.src = selectedImageUrl;
+            testImgElement.style.opacity = '0.8'; // Reset opacity ในกรณีเล่นซ้ำ
+            
+            let count = 3;
+            const countText = document.getElementById('countdown-text');
+            
+            // Reset Animation
+            countText.textContent = count;
+            countText.classList.remove('animate-pop');
+            void countText.offsetWidth; // Trigger reflow
+            countText.classList.add('animate-pop');
+
+            countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countText.textContent = count;
+                    countText.classList.remove('animate-pop');
+                    void countText.offsetWidth;
+                    countText.classList.add('animate-pop');
+                } else if (count === 0) {
+                    // รูปเริ่มจางหาย
+                    document.getElementById('test-image').style.opacity = '0';
+                    countText.style.opacity = '0';
+                } else {
+                    // จบเวลานับถอยหลัง ไปหน้าคำถาม
+                    clearInterval(countdownInterval);
+                    showQuestions();
+                }
+            }, 1000); // ทุกๆ 1 วินาที
+        }
+
+        function showQuestions() {
+            switchScreen('question');
+            
+            const grid = document.getElementById('items-grid');
+            grid.innerHTML = ''; // เคลียร์ของเก่า
+
+            // นำข้อมูลจาก Database มาสร้างปุ่มให้เลือก
+            database.forEach((item, index) => {
+                const btn = document.createElement('button');
+                btn.className = 'glass-button flex flex-col items-center justify-center p-4 rounded-2xl gap-3 group scale-in';
+                btn.style.animationDelay = `${index * 0.05}s`; // Staggered animation
+                
+                btn.innerHTML = `
+                    <span class="text-4xl md:text-5xl group-hover:scale-110 transition-transform duration-300">${item.item_icon}</span>
+                    <span class="text-sm md:text-base font-medium text-gray-200 group-hover:text-gold transition-colors">${item.item_name}</span>
+                `;
+                
+                btn.addEventListener('click', () => processSelection(item));
+                grid.appendChild(btn);
+            });
+        }
+
+        function processSelection(selectedItem) {
+            switchScreen('loading');
+            
+            // จำลองการประมวลผล 2 วินาที
+            setTimeout(() => {
+                showResult(selectedItem);
+            }, 2000);
+        }
+
+        function showResult(item) {
+            // อัปเดตข้อมูลบนหน้าจอ
+            document.getElementById('result-career').textContent = item.career;
+            document.getElementById('result-title').textContent = `"${item.title}"`;
+            document.getElementById('result-description').textContent = item.description;
+            document.getElementById('result-image').src = item.image_url;
+            
+            switchScreen('result');
+
+            // อัปเดตข้อมูลสถิติเงียบๆ ใน Local Storage
+            const userData = loadUserData();
+            saveUserData({
+                playCount: userData.playCount + 1,
+                lastResult: item.id
+            });
+            
+            // ส่งข้อมูล Log กลับไปที่หลังบ้านแบบเงียบๆ (Background Process)
+            sendLogToServer(item.item_name);
+        }
+
+        function sendLogToServer(itemName) {
+            if(SHEET_URL === "GOOGLE_SHEET_URL" || SHEET_URL === "") return; // ข้ามถ้ายูอาร์แอลยังเป็นค่าเริ่มต้น
+            
+            // ดึง User Agent จากเบราว์เซอร์ของผู้ใช้โดยตรง
+            const userAgent = navigator.userAgent;
+            
+            // สร้าง URL พร้อม Parameter เพื่อบันทึก Log
+            const logUrl = `${SHEET_URL}?action=log&visitorId=${encodeURIComponent(visitorId)}&userAgent=${encodeURIComponent(userAgent)}&gender=${encodeURIComponent(selectedGender)}&selectedItem=${encodeURIComponent(itemName)}`;
+            
+            // ส่งข้อมูลโดยใช้โหมด no-cors เพื่อป้องกันปัญหา Cross-Origin จากฝั่งไคลเอนต์เวลา Tracking
+            fetch(logUrl, { method: 'GET', mode: 'no-cors' })
+                .then(() => console.log("Log saved secretly."))
+                .catch(err => console.error("Tracking Error:", err));
+        }
+
+        document.getElementById('btn-restart').addEventListener('click', () => {
+            // รีเซ็ตสถานะเกมทั้งหมด
+            selectedGender = "";
+            
+            // รีเซ็ต UI ปุ่มเลือกเพศ
+            genderBtns.forEach(b => {
+                b.classList.remove('active');
+                b.querySelector('.check-mark').classList.remove('opacity-100');
+            });
+            
+            // รีเซ็ต UI ปุ่มเริ่ม
+            updateStartButtonState();
+            
+            // รีเซ็ตรูปภาพหน้าทดสอบ
+            document.getElementById('test-image').style.opacity = '0.8';
+
+            // กลับหน้าแรก
+            switchScreen('start');
+        });
+
+        // Initialize on load
+        window.addEventListener('DOMContentLoaded', initializeApp);
+
+    </script>
+</body>
+</html>
