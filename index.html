@@ -22,13 +22,29 @@
             --font-main: 'Prompt', sans-serif;
         }
 
+        /* เพิ่ม Fallback ให้ html เป็นสีเข้มเสมอ ป้องกันพื้นหลังหลุดเป็นสีขาว */
+        html {
+            background-color: var(--color-midnight);
+        }
+
         body {
             font-family: var(--font-main);
-            background: linear-gradient(135deg, var(--color-midnight) 0%, var(--color-dark-purple) 100%);
             color: white;
             min-height: 100vh;
             overflow-x: hidden;
-            background-attachment: fixed;
+        }
+
+        /* ใช้ Pseudo-element สร้าง Gradient แทน เพื่อแก้ปัญหาจอขาวเวลา Scroll บนมือถือ (iOS Bug) */
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: linear-gradient(135deg, var(--color-midnight) 0%, var(--color-dark-purple) 100%);
+            z-index: -5;
+            pointer-events: none;
         }
 
         /* Glassmorphism Classes */
@@ -129,7 +145,7 @@
         }
     </style>
 </head>
-<body class="antialiased flex items-center justify-center relative py-10 px-4 min-h-screen">
+<body class="antialiased flex items-center justify-center relative py-10 px-4 min-h-screen bg-[#0B0C10]">
 
     <!-- Ambient Background Effects -->
     <div class="floating-orb w-96 h-96 top-[-10%] left-[-10%]"></div>
